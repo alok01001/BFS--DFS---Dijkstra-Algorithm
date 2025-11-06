@@ -2,39 +2,33 @@ import math
 
 def dijkstra_with_path(graph, start_node):
     """
-    Finds the shortest paths from start_node to all other nodes
+    Finds the shortest distance from start_node to all other nodes in a weighted Graph
     and the path to get there.
-    """
+    """  
     
-    # 1. Create a table to store the shortest distance to each node
+    #Create Data Sets to store distances and previous node for each node
     distances = {}
-    
-    # 2. Create a table to store the "previous" node in the shortest path
-    #    This lets us rebuild the path at the end.
     previous_nodes = {}
+
+    #Create a List of visited nodes
+    visited = [] 
     
-    # 3. Create a list to track which nodes are "locked in" (visited)
-    visited = []
-    
-    # Initialize all distances as infinity and previous nodes as unknown
+    #Initialize all distances as infinity and previous nodes as unknown 
     for node in graph:
         distances[node] = math.inf
         previous_nodes[node] = None 
     
-    # The distance from the start node to itself is 0
     distances[start_node] = 0
-    
-    # Start the algorithm with the start_node
     current_node = start_node
     
-    # Loop as long as we have a valid (unvisited) node to process
+    # Loop until we have Unvisited nodes
     while current_node is not None:
         
         # Get the (locked-in) shortest distance to the current node
         current_distance = distances[current_node]
 
-        # "Relax" all neighbors: Check if we found a shorter path
-        # 'graph[current_node].items()' gets all neighbors and the weight (cost)
+        # Scan all neighbours to search for shorter paths
+        # 'graph[current_node].items()' gets all neighbors and their weight
         for neighbor, weight in graph[current_node].items():
             
             # Calculate the distance to the neighbor *through* the current node
@@ -51,10 +45,9 @@ def dijkstra_with_path(graph, start_node):
         visited.append(current_node)
         
         # --- Find the next node to visit ---
-        # This is the "greedy" part:
-        # We pick the unvisited node with the SMALLEST total distance
-        next_node = None
-        smallest_distance = math.inf
+        # We pick the UNVISITED node with the SMALLEST total distance
+        next_node = None #Initialize the variable
+        smallest_distance = math.inf 
         
         # Loop through all nodes to find the next one
         for node in distances:
@@ -64,17 +57,13 @@ def dijkstra_with_path(graph, start_node):
                 next_node = node
                 
         # Set the 'current_node' for the next loop.
-        # If 'next_node' is None (all nodes visited), the while loop will stop.
         current_node = next_node
         
-    # When the loop is done, return the final tables
     return distances, previous_nodes
 
-# --- PRINT FUNCTION ---
+# PRINT PATH FUNCTION 
 def print_paths(distances, previous_nodes, start_node):
-    """
-    Prints the shortest path results as simple strings.
-    """
+    
     print(f"\n--- Shortest Paths from '{start_node}' ---")
 
     for node in sorted(distances):
@@ -88,7 +77,7 @@ def print_paths(distances, previous_nodes, start_node):
             print(f"Node '{node}' is UNREACHABLE")
             continue
 
-        # --- This part traces back the path ---
+        # This part traces back the path
         path = []
         current = node
         while current is not None:
@@ -96,13 +85,12 @@ def print_paths(distances, previous_nodes, start_node):
             current = previous_nodes[current]
         
         path.reverse()
-        
         path_str = " -> ".join(path)
         
         print(f"Path to '{node}': {path_str} (Cost: {distance})")
 
 
-# --- Example Graph ---
+# Main Function having a sample Graph
 if __name__ == "__main__":
     graph = {
         'A': {'B': 2, 'C': 5},
@@ -114,4 +102,5 @@ if __name__ == "__main__":
     start_node = 'A'
     distances, previous_nodes = dijkstra_with_path(graph, start_node)
     
+
     print_paths(distances, previous_nodes, start_node)
